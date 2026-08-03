@@ -14,7 +14,7 @@ mais a esquerda.
 
 OPERADORES = "+-*/"
 
-# Cada producao e' (texto para exibir, lado direito da regra).
+# Cada producao é (texto para exibir, lado direito da regra).
 E_PARENTESES = ("E -> (E Op E)", ["(", "E", "Op", "E", ")"])
 E_IDENT = ("E -> a", ["a"])
 
@@ -49,7 +49,16 @@ class Analisador:
         self.producoes = []
 
         self._E()
-        if self._atual():
+        sobra = self._atual()
+
+        if sobra and sobra in OPERADORES:
+            # A expressao antes do operador esta correta, mas a gramatica nao
+            # tem E -> E Op E: toda operacao precisa dos parenteses.
+            self._erro(
+                f"encontrei '{sobra}' fora de parenteses; a gramatica so' gera "
+                f"operacoes na forma (E Op E), como '(a+a)'"
+            )
+        if sobra:
             self._erro(f"sobra entrada apos a expressao: {self._nome()}")
         return self.producoes
 
