@@ -1,0 +1,11 @@
+Universidade Federal da Paraiba - Centro de Informatica
+Disciplina: Linguagens Formais e Computabilidade
+Professor: Bruno Bruck
+Atividade Pratica Supervisionada 2 - Analise Sintatica de Expressoes
+
+INTEGRANTES DA EQUIPE
+---------------------
+1) Luiz Eduardo dos Santos França da Silva - 20250103569
+2) Leandro Cipriano da Silva - 20250017774
+
+
