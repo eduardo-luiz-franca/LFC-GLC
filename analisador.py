@@ -6,11 +6,17 @@
 
 Uma funcao por nao-terminal. A gramatica e' LL(1): o proximo caractere
 ja' decide a producao, sem retrocesso.
+
+Cada funcao registra a producao que aplicou antes de descer na recursao,
+entao a lista final de producoes sai exatamente na ordem da derivacao
+mais a esquerda.
 """
 
-from arvore import No
-
 OPERADORES = "+-*/"
+
+# Cada producao e' (texto para exibir, lado direito da regra).
+E_PARENTESES = ("E -> (E Op E)", ["(", "E", "Op", "E", ")"])
+E_IDENT = ("E -> a", ["a"])
 
 
 class ErroSintatico(Exception):
@@ -35,30 +41,35 @@ class Analisador:
     def __init__(self, entrada):
         self.entrada = entrada
         self.pos = 0
+        self.producoes = []
 
     def analisar(self):
-        """Analisa a cadeia inteira e devolve a raiz da arvore sintatica."""
-        raiz = self._E()
+        """Analisa a cadeia e devolve as producoes aplicadas, em ordem."""
+        self.pos = 0
+        self.producoes = []
+
+        self._E()
         if self._atual():
             self._erro(f"sobra entrada apos a expressao: {self._nome()}")
-        return raiz
+        return self.producoes
 
     # E -> ( E Op E )  |  a
     def _E(self):
         caractere = self._atual()
 
         if caractere == "(":
-            filhos = [
-                self._consumir("("),
-                self._E(),
-                self._Op(),
-                self._E(),
-                self._consumir(")"),
-            ]
-            return No("E", filhos, "E -> (E Op E)")
+            self.producoes.append(E_PARENTESES)
+            self._consumir("(")
+            self._E()
+            self._Op()
+            self._E()
+            self._consumir(")")
+            return
 
         if caractere == "a":
-            return No("E", [self._consumir("a")], "E -> a")
+            self.producoes.append(E_IDENT)
+            self._consumir("a")
+            return
 
         self._erro(f"esperava '(' ou 'a', mas encontrei {self._nome()}")
 
@@ -67,7 +78,8 @@ class Analisador:
         caractere = self._atual()
         if not caractere or caractere not in OPERADORES:
             self._erro(f"esperava um operador (+, -, * ou /), mas encontrei {self._nome()}")
-        return No("Op", [self._consumir(caractere)], f"Op -> {caractere}")
+        self.producoes.append((f"Op -> {caractere}", [caractere]))
+        self._consumir(caractere)
 
     # ------------------------------------------------------------------
     def _atual(self):
@@ -77,11 +89,10 @@ class Analisador:
         return self.entrada[self.pos] if self.pos < len(self.entrada) else ""
 
     def _consumir(self, esperado):
-        """Le o proximo caractere exigindo que seja `esperado`; devolve a folha."""
+        """Le o proximo caractere exigindo que ele seja `esperado`."""
         if self._atual() != esperado:
             self._erro(f"esperava '{esperado}', mas encontrei {self._nome()}")
         self.pos += 1
-        return No(esperado)
 
     def _nome(self):
         caractere = self._atual()

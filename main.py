@@ -11,8 +11,8 @@ Uso:
 
 import sys
 
+import derivacao
 from analisador import Analisador, ErroSintatico
-from arvore import desenhar
 
 GRAMATICA = """Gramatica:
     E  -> ( E Op E )
@@ -21,17 +21,17 @@ GRAMATICA = """Gramatica:
 
 
 def analisar_e_exibir(expressao):
-    """Analisa a expressao e mostra a arvore sintatica ou o erro."""
+    """Analisa a expressao e mostra a derivacao ou o erro de sintaxe."""
     print(f"\nEntrada: {expressao!r}")
     try:
-        raiz = Analisador(expressao).analisar()
+        producoes = Analisador(expressao).analisar()
     except ErroSintatico as erro:
         print("REJEITADA: a cadeia nao pertence a linguagem.\n")
         print(erro.formatar())
         return
 
-    print("ACEITA. Arvore sintatica:\n")
-    print(desenhar(raiz))
+    print("ACEITA. Derivacao mais a esquerda:\n")
+    print(derivacao.formatar(derivacao.derivar(producoes)))
 
 
 def main():
