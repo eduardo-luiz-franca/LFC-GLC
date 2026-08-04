@@ -10,7 +10,6 @@ Uso:
 """
 
 import sys
-
 import derivacao
 from analisador import Analisador, ErroSintatico
 

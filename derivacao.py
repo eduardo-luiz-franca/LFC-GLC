@@ -1,7 +1,7 @@
 """Monta a derivacao mais a esquerda a partir das producoes aplicadas.
 
 Comeca-se com o simbolo inicial E e, a cada passo, o nao-terminal mais a
-esquerda e' substituido pelo lado direito da proxima producao:
+esquerda é substituido pelo lado direito da proxima producao:
 
     E => (E Op E) => (a Op E) => (a+E) => (a+a)
 """
@@ -10,14 +10,33 @@ NAO_TERMINAIS = ("E", "Op")
 
 
 def derivar(producoes):
-    """Devolve a lista de passos [(forma sentencial, producao aplicada), ...]."""
+    """Devolve a lista de passos [(forma sentencial, producao aplicada), ...].
+
+    Exemplo com a entrada '(a+a)'.
+
+    Recebe as producoes que o analisador aplicou, na ordem:
+
+        [('E -> (E Op E)', ['(', 'E', 'Op', 'E', ')']),
+         ('E -> a',        ['a']),
+         ('Op -> +',       ['+']),
+         ('E -> a',        ['a'])]
+
+    Devolve o passo a passo da derivacao (o primeiro passo nao veio de
+    producao nenhuma, por isso a regra é None):
+
+        [('E',        None),
+         ('(E Op E)', 'E -> (E Op E)'),
+         ('(a Op E)', 'E -> a'),
+         ('(a+E)',    'Op -> +'),
+         ('(a+a)',    'E -> a')]
+    """
     forma = ["E"]
     passos = [(_texto(forma), None)]
 
     for producao, lado_direito in producoes:
-        indice = _mais_a_esquerda(forma)
+        indice = _mais_a_esquerda(forma)          # onde esta o E ou Op a expandir
         forma[indice:indice + 1] = lado_direito   # aplica a producao
-        passos.append((_texto(forma), producao))
+        passos.append((_texto(forma), producao))  # guarda mais uma linha
 
     return passos
 
@@ -42,7 +61,7 @@ def _mais_a_esquerda(forma):
 
 
 def _texto(forma):
-    """Escreve a forma sentencial, separando so' o que precisa de espaco.
+    """Escreve a forma sentencial, separando só o que precisa de espaco.
 
     'E Op E' precisa dos espacos para nao virar 'EOpE', mas os terminais
     ficam colados, iguais a' cadeia de entrada: '(a+a)'.
@@ -56,5 +75,5 @@ def _texto(forma):
 
 
 def _separa(anterior, atual):
-    """So' os nao-terminais (E, Op) pedem espaco: 'E Op E', ') Op', 'Op ('."""
+    """Só os nao-terminais (E, Op) pedem espaco: 'E Op E', ') Op', 'Op ('."""
     return (anterior.isalnum() or anterior == ")") and (atual.isalnum() or atual == "(")
